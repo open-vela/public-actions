@@ -220,6 +220,10 @@ jobs:
   # Build tasks in parallel as a matrix
   ci-tasks:
     needs: setup
+    # Runs PR code: give its GITHUB_TOKEN no write scope. Statuses are
+    # written by setup and post-processing with the App token.
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     env:
       DOCKER_BUILDKIT: 1
