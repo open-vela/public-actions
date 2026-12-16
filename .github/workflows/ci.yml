@@ -20,6 +20,9 @@ permissions:
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   setup:
+    # public-actions is not part of the openvela manifest, so repo-sync CI
+    # cannot fetch this repository. Keep checkpatch and CLA checks enabled.
+    if: github.repository != 'open-vela/public-actions'
     runs-on: ubuntu-24.04
     outputs:
       TRIGGER_REPO_NAME: ${{ steps.set-env.outputs.TRIGGER_REPO_NAME }}
@@ -219,6 +222,7 @@ jobs:
   # 并行执行的CI任务矩阵
   ci-tasks:
     needs: setup
+    if: github.repository != 'open-vela/public-actions'
     # Runs PR code: give its GITHUB_TOKEN no write scope. Statuses are
     # written by setup and post-processing with the App token.
     permissions:
@@ -548,7 +552,7 @@ jobs:
   # cancellation in any group will make it "failure".
   post-processing:
     needs: [setup, ci-tasks]
-    if: always()
+    if: always() && github.repository != 'open-vela/public-actions'
     runs-on: ubuntu-24.04
     steps:
       - name: Generate App Token
